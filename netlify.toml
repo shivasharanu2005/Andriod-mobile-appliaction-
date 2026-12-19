@@ -3,7 +3,7 @@
 [build]
   # Build command will build core first if needed and package patient-app
   command = "npm run build:patient"
-  publish = "packages/patient-app/dist"
+  publish = "apps/patient/dist"
 
 [build.environment]
   NODE_VERSION = "20"
