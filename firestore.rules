@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isCaretakerOwner(patientData) {
+      return isSignedIn()
+        && (request.auth.uid == patientData.caretakerId
+            || request.auth.uid == patientData.caregiverUid);
+    }
+
+    function isLinkedPatientDevice(patientData) {
+      return isSignedIn()
+        && patientData.linkedDeviceUid != null
+        && request.auth.uid == patientData.linkedDeviceUid;
+    }
+
+    function patientDoc(patientId) {
+      return get(/databases/$(database)/documents/patients/$(patientId)).data;
+    }
+
+    // Caretaker profile collection
+    match /users/{caretakerId} {
+      allow read, write: if isSignedIn() && request.auth.uid == caretakerId;
+    }
+
+    // Linked physical devices registry
+    match /devices/{deviceId} {
+      allow read: if isSignedIn()
+        && (resource.data.caretakerId == request.auth.uid
+            || resource.data.linkedDeviceUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.caretakerId == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && (resource.data.caretakerId == request.auth.uid
+            || resource.data.linkedDeviceUid == request.auth.uid);
+
+      allow delete: if isSignedIn()
+        && resource.data.caretakerId == request.auth.uid;
+    }
+
+    // Patient master profile & device link pointer
+    match /patients/{patientId} {
+      allow create: if isSignedIn()
+        && (request.resource.data.caretakerId == request.auth.uid
+            || request.resource.data.caregiverUid == request.auth.uid);
+
+      allow read: if isCaretakerOwner(resource.data)
+        || isLinkedPatientDevice(resource.data);
+
+      allow update: if isCaretakerOwner(resource.data)
+        || (
+          isLinkedPatientDevice(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['lastActivityAt', 'updatedAt'])
+        );
+
+      allow delete: if isCaretakerOwner(resource.data);
+
+      // Patient settings (enabled games, language, contacts, SOS, family photos, feature locks)
+      match /settings/{settingId} {
+        allow read: if isCaretakerOwner(patientDoc(patientId))
+          || isLinkedPatientDevice(patientDoc(patientId));
+
+        allow create, delete: if isCaretakerOwner(patientDoc(patientId));
+
+        allow update: if isCaretakerOwner(patientDoc(patientId))
+          || (
+            isLinkedPatientDevice(patientDoc(patientId))
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['patientFcmTokens', 'updatedAt'])
+          );
+      }
+
+      // Scheduled daily reminders
+      match /reminders/{reminderId} {
+        allow read: if isCaretakerOwner(patientDoc(patientId))
+          || isLinkedPatientDevice(patientDoc(patientId));
+
+        allow create, delete: if isCaretakerOwner(patientDoc(patientId));
+
+        allow update: if isCaretakerOwner(patientDoc(patientId))
+          || (
+            isLinkedPatientDevice(patientDoc(patientId))
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'acknowledgedAt', 'updatedAt'])
+            && request.resource.data.status in ['done', 'missed']
+          );
+      }
+
+      // Unified activity timeline (games, scores, reminders done/missed, SOS, calls, score drops)
+      match /activity/{activityId} {
+        allow read: if isCaretakerOwner(patientDoc(patientId))
+          || isLinkedPatientDevice(patientDoc(patientId));
+
+        allow create: if isCaretakerOwner(patientDoc(patientId))
+          || (isLinkedPatientDevice(patientDoc(patientId))
+              && request.resource.data.patientId == patientId);
+
+        allow update, delete: if isCaretakerOwner(patientDoc(patientId));
+      }
+    }
+  }
+}

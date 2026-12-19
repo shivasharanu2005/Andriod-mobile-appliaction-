@@ -1,10 +1,3 @@
-# NER-Mind: AI-Based Cognitive Gaming & Memory Assistance Platform
-
-[![SIH Problem Statement](https://img.shields.io/badge/SIH%202026-Problem%2026003-blue.svg)](https://www.sih.gov.in)
-[![Testing Suite](https://img.shields.io/badge/Tests-76%2F76%20Passing%20(100%25)-brightgreen.svg)]()
-[![Security Baseline](https://img.shields.io/badge/Security-OWASP%20ASVS%205.0%20Compliant-success.svg)]()
-[![PWA Ready](https://img.shields.io/badge/PWA-Offline%20First%20Installable-orange.svg)]()
-
 > **SIH Problem Statement 26003:** AI-Based Cognitive Gaming and Memory Assistance Platform for Elderly Dementia Patients in the North Eastern Region (NER).  
 > **Core Innovation:** **Closed-Loop Real-Life Cognitive Adaptation** — We do not optimize only for game scores. We evaluate whether cognitive exercises transfer to everyday activities in rural North Eastern households.  
 > **Clinical Non-Diagnostic Policy:** This platform **does not diagnose dementia**, determine clinical staging, predict progression rates, or recommend medications. It reports observed task-performance trends and recommends caregiver / health-worker review when persistent declines are detected.

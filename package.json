@@ -4,16 +4,20 @@
   "private": true,
   "description": "AI-Based Cognitive Gaming and Memory Assistance Platform for Elderly Dementia Patients in NER (SIH 26003)",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "build:patient": "npm run --workspace=@ner-mind/core build && npm run --workspace=@ner-mind/patient-app build",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
-    "build:android": "npm run build:android --workspace=@ner-mind/patient-app",
-    "cap:open": "npm run cap:open --workspace=@ner-mind/patient-app"
+    "build:shared": "npm run build --workspace=@ner-mind/shared",
+    "build:patient": "npm run build --workspace=@ner-mind/shared && npm run build --workspace=@ner-mind/patient",
+    "build:caretaker": "npm run build --workspace=@ner-mind/shared && npm run build --workspace=@ner-mind/caretaker",
+    "build:web": "npm run build --workspace=@ner-mind/shared && npm run build --workspace=@ner-mind/web",
+    "dev:patient": "npm run dev --workspace=@ner-mind/patient",
+    "dev:caretaker": "npm run dev --workspace=@ner-mind/caretaker",
+    "dev:web": "npm run dev --workspace=@ner-mind/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "keywords": [
     "cognitive-health",
@@ -23,5 +27,10 @@
     "sih26003"
   ],
   "author": "SIH Team 26003",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/push-notifications": "^8.1.3",
+    "firebase": "^13.5.1"
+  }
 }
